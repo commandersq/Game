@@ -18,5 +18,6 @@ export function makeCity(s:T.Scene):BuildingBounds[]{
  const wm=new T.MeshStandardMaterial({color:0x344c50,emissive:0x172b2c});
  for(let y=3;y<h-2;y+=3.4)for(let wx=-w/2+1.5;wx<w/2-1;wx+=3.2){const win=new T.Mesh(new T.BoxGeometry(1.25,1.4,.08),wm);win.position.set(bx+wx,y,bz+dep/2+.05);s.add(win)}
  }}
+ return bounds;
 }
 export function makePlayer(s:T.Scene){const g=new T.Group();const mat=new T.MeshStandardMaterial({color:0x303b3c});const body=new T.Mesh(new T.CapsuleGeometry(.48,.9,4,8),mat);body.position.y=1.05;body.castShadow=true;g.add(body);const head=new T.Mesh(new T.SphereGeometry(.34,16,12),new T.MeshStandardMaterial({color:0xc49b78}));head.position.y=1.95;g.add(head);g.position.set(0,0,0);s.add(g);return {g,body};}
