@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#090c0e" />
+    <meta name="description" content="A modern city roleplay experience." />
+    <title>Untitled City — Roleplay</title>
+  </head>
+  <body>
+    <div id="app">
+      <section class="orientation-gate" aria-label="Rotate your phone">
+        <div class="gate-glow"></div>
+        <div class="gate-content">
+          <div class="brand-mark" aria-hidden="true">U<span>.</span></div>
+          <div class="eyebrow">A NEW WORLD IS WAITING</div>
+          <div class="phone-icon" aria-hidden="true">
+            <svg viewBox="0 0 96 96" fill="none">
+              <rect x="29" y="12" width="38" height="70" rx="8" stroke="currentColor" stroke-width="3"/>
+              <path d="M41 20h14M43 73h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <path class="rotate-arrow" d="M15 38a34 34 0 0 1 57-18l5 5m0-12v12H65" stroke="#d7a66a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h1>Turn your phone<br/><em>sideways.</em></h1>
+          <p>This city is made for a wider view.<br/>Rotate your device to landscape to continue.</p>
+          <div class="gate-hint"><span class="hint-dot"></span> LANDSCAPE MODE REQUIRED</div>
+        </div>
+        <div class="gate-footer"><span>UNTITLED CITY</span><span>PRE-ALPHA 0.1</span></div>
+      </section>
+
+      <main class="game-shell" aria-label="Game preview">
+        <header class="topbar">
+          <div class="brand"><span class="brand-symbol">U</span><span>UNTITLED <b>CITY</b></span></div>
+          <div class="topbar-status"><span class="status-dot"></span> PRE-ALPHA</div>
+        </header>
+        <section class="welcome">
+          <div class="welcome-copy">
+            <div class="eyebrow">YOUR CITY. YOUR STORY.</div>
+            <h1>A world<br/>of <em>possibilities.</em></h1>
+            <p>Something new is taking shape.<br/>The city is being prepared for its first residents.</p>
+            <div class="build-status"><span class="status-dot"></span> WORLD INITIALIZING <span class="build-line"></span> 01 / 07</div>
+          </div>
+          <div class="city-preview" aria-hidden="true">
+            <div class="sun"></div>
+            <div class="skyline skyline-back"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="skyline skyline-front"><i></i><i></i><i></i><i></i></div>
+            <div class="road"></div>
+            <div class="road-glow"></div>
+          </div>
+        </section>
+        <footer class="shell-footer"><span>SEMI-REALISTIC · MODERN CITY</span><span>LANDSCAPE EXPERIENCE</span></footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
