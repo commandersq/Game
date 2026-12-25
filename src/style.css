@@ -106,3 +106,16 @@ h1 em { color: var(--accent); font-family: Georgia, serif; font-weight: 400; }
 .joystick{position:absolute;left:max(28px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:126px;height:126px;border:1px solid #ffffff55;border-radius:50%;background:#10161570;backdrop-filter:blur(8px);pointer-events:auto;touch-action:none;display:grid;place-items:center}
 .stick{width:48px;height:48px;border-radius:50%;background:#d7a66ad9;border:1px solid #f3d4a7;box-shadow:0 3px 20px #0006}.hud-tip{position:absolute;left:62px;bottom:10px;color:#ddd;font-size:8px;letter-spacing:.2em}
 .is-hidden{display:none!important}@media(orientation:portrait) and (max-width:900px){.start-screen{display:none!important}}
+
+/* رابط فارسی و راست‌چین */
+:root{font-family:Tahoma,"Vazirmatn",Arial,sans-serif}
+html,body{direction:rtl}
+.start-card,.orientation-gate{direction:rtl}
+.eyebrow,.gate-hint,.gate-footer,.hud-brand,.hud-status,.hud-tip{letter-spacing:0}
+.start-button{letter-spacing:0;font-family:inherit;font-weight:700}
+.start-card p,.gate-content p{line-height:2}
+.hud-brand{left:auto;right:max(16px,env(safe-area-inset-right))}
+.hud-status{right:auto;left:max(16px,env(safe-area-inset-left))}
+.joystick{left:auto;right:max(28px,env(safe-area-inset-right))}
+.hud-tip{left:auto;right:62px}
+.gate-footer{direction:rtl}
