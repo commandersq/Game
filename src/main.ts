@@ -1,15 +1,10 @@
-import "./style.css";
-
-const app = document.querySelector<HTMLElement>("#app");
-
-if (app) {
-  const updateOrientation = () => {
-    app.dataset.orientation = window.matchMedia("(orientation: landscape)").matches
-      ? "landscape"
-      : "portrait";
-  };
-
-  updateOrientation();
-  window.addEventListener("resize", updateOrientation, { passive: true });
-  window.addEventListener("orientationchange", updateOrientation, { passive: true });
-}
+import "./style.css";import * as T from "three";import{makeCity,makePlayer}from"./world";
+const app=document.querySelector<HTMLElement>("#app")!,gate=document.querySelector<HTMLElement>("#start-screen")!,btn=document.querySelector<HTMLButtonElement>("#start-button")!,canvas=document.querySelector<HTMLCanvasElement>("#game-canvas")!,joy=document.querySelector<HTMLElement>("#joystick")!,stick=document.querySelector<HTMLElement>("#stick")!,hud=document.querySelector<HTMLElement>(".game-hud")!;
+const orient=()=>app.dataset.orientation=matchMedia("(orientation:landscape)").matches?"landscape":"portrait";orient();addEventListener("resize",orient);
+let renderer:T.WebGLRenderer|undefined,scene:T.Scene|undefined,camera:T.PerspectiveCamera|undefined,player:ReturnType<typeof makePlayer>|undefined,started=false,px=0,pz=0,pid:number|null=null,last=0;const keys=new Set<string>();
+btn.addEventListener("click",async()=>{if(started)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch{}try{await screen.orientation?.lock("landscape")}catch{}started=true;gate.classList.add("is-hidden");canvas.classList.add("is-active");hud.classList.add("is-active");boot()});
+function boot(){scene=new T.Scene();makeCity(scene);player=makePlayer(scene);camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);camera.position.set(0,5,-9);renderer=new T.WebGLRenderer({canvas,antialias:innerWidth>900,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;addEventListener("resize",()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});last=performance.now();renderer.setAnimationLoop(frame)}
+function frame(now:number){if(!renderer||!scene||!camera||!player)return;const dt=Math.min((now-last)/1000,.04);last=now;let x=px,z=pz;if(keys.has("a")||keys.has("arrowleft"))x--;if(keys.has("d")||keys.has("arrowright"))x++;if(keys.has("w")||keys.has("arrowup"))z++;if(keys.has("s")||keys.has("arrowdown"))z--;const len=Math.hypot(x,z);if(len>.08){player.g.position.x+=x/len*7*dt;player.g.position.z+=z/len*7*dt;player.g.rotation.y=Math.atan2(x,z)}player.g.position.x=T.MathUtils.clamp(player.g.position.x,-195,195);player.g.position.z=T.MathUtils.clamp(player.g.position.z,-195,195);const p=player.g.position;camera.position.lerp(new T.Vector3(p.x,p.y+4.5,p.z-8),1-Math.pow(.001,dt));camera.lookAt(p.x,p.y+1.2,p.z+1.5);renderer.render(scene,camera)}
+addEventListener("keydown",e=>keys.add(e.key.toLowerCase()));addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+function joyMove(e:PointerEvent){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.32,l=Math.min(Math.hypot(dx,dy),max),a=Math.atan2(dy,dx),x=Math.cos(a)*l,y=Math.sin(a)*l;stick.style.transform=`translate(${x}px,${y}px)`;px=x/max;pz=-y/max}
+joy.addEventListener("pointerdown",e=>{pid=e.pointerId;joy.setPointerCapture(pid);joyMove(e)});joy.addEventListener("pointermove",e=>{if(pid===e.pointerId)joyMove(e)});const release=(e:PointerEvent)=>{if(pid!==e.pointerId)return;pid=null;px=pz=0;stick.style.transform="translate(0,0)"};joy.addEventListener("pointerup",release);joy.addEventListener("pointercancel",release);
