@@ -101,7 +101,7 @@ export async function makePlayer(s:T.Scene):Promise<PlayerRig>{
  const loader=new GLTFLoader();
  try{
   const gltf=await Promise.race([loader.loadAsync("https://threejs.org/examples/models/gltf/Soldier.glb"),new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error("model timeout")),9000))]);
-  const g=new T.Group();g.name="DK_Player_Character";const model=gltf.scene;model.scale.setScalar(1.75);model.position.y=0;
+  const g=new T.Group();g.name="DK_Player_Character";const model=gltf.scene;model.scale.setScalar(1.0);model.position.y=0;
   model.traverse(o=>{if((o as T.Mesh).isMesh){const mesh=o as T.Mesh;mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=true;const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];for(const m of mats){if(m instanceof T.MeshStandardMaterial){m.roughness=Math.max(.55,m.roughness);m.metalness=0}}}});
   g.add(model);const mixer=new T.AnimationMixer(model),actions:Record<string,T.AnimationAction>={};
   const clips=gltf.animations;const idle=clips.find(c=>/idle/i.test(c.name))||clips[0],walk=clips.find(c=>/walk/i.test(c.name))||clips[1]||idle,run=clips.find(c=>/run/i.test(c.name))||clips[2]||walk;
