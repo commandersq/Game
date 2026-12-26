@@ -51,8 +51,8 @@ export async function makeCity(s:T.Scene,onProgress:(v:number)=>void):Promise<Bu
  const water=new T.Mesh(new T.CylinderGeometry(2.8,2.8,.12,32),new T.MeshStandardMaterial({color:0x6a9c9b,metalness:.45,roughness:.18}));water.position.y=.82;s.add(water);return bounds;
 }
 export async function makePlayer(s:T.Scene):Promise<PlayerRig>{
- const gltf=await loader.loadAsync("https://models.vinish.dev/animations/mannequin-man.glb"),g=gltf.scene;g.scale.setScalar(1);g.position.set(0,0,0);
+ const gltf=await loader.loadAsync("https://models.vinish.dev/people/casual-man.glb"),g=gltf.scene;g.scale.setScalar(1);g.position.set(0,0,0);
  g.traverse(o=>{if((o as T.Mesh).isMesh){const m=o as T.Mesh;m.castShadow=true;m.receiveShadow=true}});s.add(g);
- const mixer=new T.AnimationMixer(g),actions:Record<string,T.AnimationAction>={};for(const name of ["Idle","Walk","Run","Jump"]){const clip=T.AnimationClip.findByName(gltf.animations,name);if(clip)actions[name.toLowerCase()]=mixer.clipAction(clip)}
+ const mixer=new T.AnimationMixer(g),actions:Record<string,T.AnimationAction>={};for(const name of ["Idle","Walk","Run"]){const clip=T.AnimationClip.findByName(gltf.animations,name);if(clip)actions[name.toLowerCase()]=mixer.clipAction(clip)}
  const initial=actions.idle??Object.values(actions)[0];initial?.play();return {g,mixer,actions,current:initial===actions.run?"run":"idle"};
 }
