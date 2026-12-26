@@ -72,7 +72,8 @@ export function updateWorldTime(elapsedSeconds:number):string{
  if(hemi)hemi.intensity=.28+daylight*1.25;
  if(sky)sky.copy(c);if(fog)fog.color.copy(c);
  const hh=Math.floor(minutes/60),mm=Math.floor(minutes%60);
- return `${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")} ${hh>=6&&hh<18?"روز":"شب"}`;
+ const period=hh>=5&&hh<7?"بامداد":hh>=7&&hh<11?"صبح":hh>=11&&hh<15?"ظهر":hh>=15&&hh<17?"عصر":hh>=17&&hh<19?"غروب": "شب";
+ return `${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")} ${period}`;
 }
 function makePlayerModel(s:T.Scene):PlayerRig{
  const g=new T.Group();g.name="DK_Player";
