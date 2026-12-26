@@ -38,6 +38,8 @@ function addPole(s:T.Scene,x:number,z:number){
  const cross=new T.Mesh(new T.BoxGeometry(1.2,.09,.09),m);cross.position.set(x,5.75,z);s.add(cross);
 }
 let sun:T.DirectionalLight,hemi:T.HemisphereLight,sky:T.Color,fog:T.Fog;
+const DAY_SKY=new T.Color(0x91aaaf),NIGHT_SKY=new T.Color(0x101a27),DUSK_SKY=new T.Color(0xc17c59),TIME_COLOR=new T.Color();
+
 export async function makeCity(s:T.Scene,onProgress:(v:number)=>void):Promise<BuildingBounds[]>{
  const bounds:BuildingBounds[]=[];sky=new T.Color(0x9ca9a7);s.background=sky;fog=new T.Fog(sky,105,260);s.fog=fog;
  hemi=new T.HemisphereLight(0xe4eceb,0x41443c,1.35);s.add(hemi);
@@ -65,8 +67,7 @@ export function updateWorldTime(elapsedSeconds:number):string{
  const elevation=Math.sin(phase);
  const daylight=T.MathUtils.smoothstep(elevation,-.12,.28);
  const twilight=1-Math.min(1,Math.abs(elevation)/.32);
- const daySky=new T.Color(0x91aaaF),nightSky=new T.Color(0x101a27),duskSky=new T.Color(0xc17c59);
- const c=nightSky.clone().lerp(daySky,daylight).lerp(duskSky,twilight*.48);
+ const c=TIME_COLOR.copy(NIGHT_SKY).lerp(DAY_SKY,daylight).lerp(DUSK_SKY,twilight*.48);
  if(sun){sun.position.set(Math.cos(phase)*90,Math.max(4,elevation*105),35);sun.intensity=.12+daylight*2.15+twilight*.18;sun.color.set(daylight>.25?0xffe4c2:0xff9b68)}
  if(hemi)hemi.intensity=.28+daylight*1.25;
  if(sky)sky.copy(c);if(fog)fog.color.copy(c);
@@ -90,8 +91,7 @@ function makePlayerModel(s:T.Scene):PlayerRig{
  for(const side of [-1,1]){const arm=new T.Group();arm.position.set(side*.39,1.73,0);g.add(arm);mesh(arm,new T.CapsuleGeometry(.105,.47,4,7),shirt,0,-.29,0);mesh(arm,new T.SphereGeometry(.09,8,6),skin,0,-.57,.015);arms.push(arm);
  const leg=new T.Group();leg.position.set(side*.18,1.04,0);g.add(leg);mesh(leg,new T.CapsuleGeometry(.135,.62,4,7),pants,0,-.39,0);mesh(leg,new T.BoxGeometry(.25,.14,.4),shoe,0,-.76,.08);legs.push(leg)}
  const mixer=new T.AnimationMixer(g);
- const clip=(name:string,period:number,amp:number)=>{const t=[0,period*.25,period*.5,period*.75,period],v=[0,amp,0,-amp,0];return new T.AnimationClip(name,period,[new T.NumberKeyframeTrack("children[4].rotation[x]",t,v)])};
- // Animate pivots directly with a compact procedural mixer update.
+ // Animate pivots directly with a compact procedural update; no external model download is needed.
  const actions:Record<string,T.AnimationAction>={};const dummy=(name:string,duration:number)=>new T.AnimationClip(name,duration,[]);
  for(const name of ["idle","walk","run"])actions[name]=mixer.clipAction(dummy(name,name==="run"?.52:name==="walk"?.9:2.4));
  actions.idle.play();s.add(g);
