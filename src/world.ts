@@ -60,25 +60,82 @@ export async function makeCity(s:T.Scene,onProgress:(v:number)=>void):Promise<Bu
    }catch(error){console.warn("House model skipped",error)}
   }
  })().catch(error=>console.warn("Optional house models unavailable",error));
- for(let i=-3;i<=3;i++)for(let d=-2;d<=2;d++){if(Math.abs(i)<1&&Math.abs(d)<1)continue;const x=i*48+d*7,z=i*48+23;if(Math.abs(x)<12||Math.abs(z)<12)continue;addTree(s,x,z);addTree(s,z,x);addLamp(s,x+4,z-5);addLamp(s,z-5,x+4)}
+ // Trees stay on plot corners, away from road lanes and the central spawn.
+ for(let ix=-3;ix<=3;ix++)for(let iz=-3;iz<=3;iz++){
+  const tx=ix*48+22,tz=iz*48+22;
+  if(Math.hypot(tx,tz)<42)continue;
+  addTree(s,tx,tz);
+  addLamp(s,tx-7,tz);
+ }
  const plaza=new T.Mesh(new T.CircleGeometry(17,48),new T.MeshStandardMaterial({color:0x858d83,roughness:.9}));plaza.rotation.x=-Math.PI/2;plaza.position.y=.045;s.add(plaza);
  const fountain=new T.Mesh(new T.CylinderGeometry(3.2,3.8,.7,32),new T.MeshStandardMaterial({color:0x777e7a,metalness:.25,roughness:.35}));fountain.position.y=.4;s.add(fountain);
  const water=new T.Mesh(new T.CylinderGeometry(2.8,2.8,.12,32),new T.MeshStandardMaterial({color:0x6a9c9b,metalness:.45,roughness:.18}));water.position.y=.82;s.add(water);return bounds;
 }
+function makeAnimatedFallback(s:T.Scene):PlayerRig{
+ const g=new T.Group();
+ const skin=new T.MeshStandardMaterial({color:0xb98261,roughness:.78});
+ const shirt=new T.MeshStandardMaterial({color:0x263b37,roughness:.82});
+ const pants=new T.MeshStandardMaterial({color:0x303640,roughness:.88});
+ const shoes=new T.MeshStandardMaterial({color:0x171b1d,roughness:.9});
+ const dark=new T.MeshStandardMaterial({color:0x202426,roughness:.8});
+ const part=(parent:T.Object3D,geo:T.BufferGeometry,mat:T.Material,x:number,y:number,z:number)=>{const mesh=new T.Mesh(geo,mat);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
+ // Torso, neck and head with a less toy-like silhouette.
+ part(g,new T.CapsuleGeometry(.34,.72,8,16),shirt,0,1.43,0);
+ part(g,new T.CylinderGeometry(.13,.16,.18,12),skin,0,1.94,0);
+ part(g,new T.SphereGeometry(.245,20,16),skin,0,2.19,0);
+ part(g,new T.SphereGeometry(.25,16,10,0,Math.PI*2,0,Math.PI*.48),dark,0,2.28,-.015);
+ part(g,new T.BoxGeometry(.13,.1,.08),dark,0,2.1,.22);
+ // Shoulder width and arms on pivots.
+ const armL=new T.Group();armL.name="ArmL";armL.position.set(-.39,1.76,0);g.add(armL);
+ part(armL,new T.CapsuleGeometry(.105,.47,6,10),shirt,0,-.29,0);
+ part(armL,new T.SphereGeometry(.105,12,10),skin,0,-.59,.01);
+ const armR=new T.Group();armR.name="ArmR";armR.position.set(.39,1.76,0);g.add(armR);
+ part(armR,new T.CapsuleGeometry(.105,.47,6,10),shirt,0,-.29,0);
+ part(armR,new T.SphereGeometry(.105,12,10),skin,0,-.59,.01);
+ // Separate leg pivots make the fallback genuinely animated.
+ const legL=new T.Group();legL.name="LegL";legL.position.set(-.19,1.02,0);g.add(legL);
+ part(legL,new T.CapsuleGeometry(.135,.62,6,10),pants,0,-.42,0);
+ part(legL,new T.BoxGeometry(.25,.14,.42),shoes,0,-.82,.09);
+ const legR=new T.Group();legR.name="LegR";legR.position.set(.19,1.02,0);g.add(legR);
+ part(legR,new T.CapsuleGeometry(.135,.62,6,10),pants,0,-.42,0);
+ part(legR,new T.BoxGeometry(.25,.14,.42),shoes,0,-.82,.09);
+ const mixer=new T.AnimationMixer(g);
+ const makeClip=(name:string,period:number,amp:number,armAmp:number)=>{
+  const times=[0,period*.25,period*.5,period*.75,period];
+  const swing=[0,amp,0,-amp,0],arm=[0,-armAmp,0,armAmp,0];
+  const tracks:T.KeyframeTrack[]=[
+   new T.NumberKeyframeTrack("LegL.rotation[x]",times,swing),
+   new T.NumberKeyframeTrack("LegR.rotation[x]",times,swing.map(v=>-v)),
+   new T.NumberKeyframeTrack("ArmL.rotation[x]",times,arm),
+   new T.NumberKeyframeTrack("ArmR.rotation[x]",times,arm.map(v=>-v))
+  ];
+  return new T.AnimationClip(name,period,tracks);
+ };
+ const clips=[makeClip("Idle",2.4,.025,.025),makeClip("Walk",.9,.62,.48),makeClip("Run",.55,.95,.8)];
+ const actions:Record<string,T.AnimationAction>={};
+ for(const clip of clips)actions[clip.name.toLowerCase()]=mixer.clipAction(clip);
+ actions.idle.play();s.add(g);
+ return {g,mixer,actions,current:"idle"};
+}
 export async function makePlayer(s:T.Scene):Promise<PlayerRig>{
  try{
-  const gltf=await withTimeout(loader.loadAsync("https://models.vinish.dev/people/casual-man.glb"),12000),g=gltf.scene;g.scale.setScalar(1);g.position.set(0,0,0);
-  g.traverse(o=>{if((o as T.Mesh).isMesh){const m=o as T.Mesh;m.castShadow=true;m.receiveShadow=true}});s.add(g);
-  const mixer=new T.AnimationMixer(g),actions:Record<string,T.AnimationAction>={};for(const name of ["Idle","Walk","Run"]){const clip=T.AnimationClip.findByName(gltf.animations,name);if(clip)actions[name.toLowerCase()]=mixer.clipAction(clip)}
-  const initial=actions.idle??Object.values(actions)[0];initial?.play();return {g,mixer,actions,current:initial===actions.run?"run":"idle"};
+  // Official Three.js sample includes a skinned character and Idle / Walk / Run clips.
+  const gltf=await withTimeout(loader.loadAsync("https://threejs.org/examples/models/gltf/Soldier.glb"),10000);
+  const g=gltf.scene;g.position.set(0,0,0);g.scale.setScalar(1.65);
+  g.traverse(o=>{if((o as T.Mesh).isMesh){const m=o as T.Mesh;m.castShadow=true;m.receiveShadow=true}});
+  s.add(g);
+  const mixer=new T.AnimationMixer(g),actions:Record<string,T.AnimationAction>={};
+  for(const clip of gltf.animations){
+   const n=clip.name.toLowerCase();
+   if(n.includes("idle"))actions.idle=mixer.clipAction(clip);
+   else if(n.includes("walk"))actions.walk=mixer.clipAction(clip);
+   else if(n.includes("run"))actions.run=mixer.clipAction(clip);
+  }
+  if(!actions.idle&&gltf.animations[0])actions.idle=mixer.clipAction(gltf.animations[0]);
+  actions.idle?.play();
+  return {g,mixer,actions,current:"idle"};
  }catch(error){
-  console.warn("Character model unavailable; using built-in fallback",error);
-  const g=new T.Group(),skin=new T.MeshStandardMaterial({color:0xc58f6b,roughness:.8}),shirt=new T.MeshStandardMaterial({color:0x263b37,roughness:.85}),pants=new T.MeshStandardMaterial({color:0x252c35,roughness:.9}),shoes=new T.MeshStandardMaterial({color:0x171b1d,roughness:.9});
-  const part=(geo:T.BufferGeometry,mat:T.Material,x:number,y:number,z:number)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
-  part(new T.CapsuleGeometry(.42,.82,5,10),shirt,0,1.48,0);part(new T.SphereGeometry(.27,16,12),skin,0,2.35,0);
-  part(new T.CapsuleGeometry(.13,.7,4,8),shirt,-.55,1.52,0).rotation.z=-.12;part(new T.CapsuleGeometry(.13,.7,4,8),shirt,.55,1.52,0).rotation.z=.12;
-  part(new T.CapsuleGeometry(.17,.75,4,8),pants,-.22,.55,0);part(new T.CapsuleGeometry(.17,.75,4,8),pants,.22,.55,0);
-  part(new T.BoxGeometry(.34,.16,.48),shoes,-.22,.12,.08);part(new T.BoxGeometry(.34,.16,.48),shoes,.22,.12,.08);
-  s.add(g);return {g,mixer:new T.AnimationMixer(g),actions:{},current:"idle"};
+  console.warn("Rigged character unavailable; using animated fallback",error);
+  return makeAnimatedFallback(s);
  }
 }
