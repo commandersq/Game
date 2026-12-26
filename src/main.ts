@@ -1,8 +1,8 @@
-import "./style.css";
+import "@fontsource/estedad/800.css";\nimport "@fontsource/estedad/900.css";\nimport "./style.css";
 import * as T from "three";
 import { makeCity, makePlayer } from "./world";
 
-const app=document.querySelector<HTMLElement>("#app")!;
+const app=document.querySelector<HTMLElement>("#app")!;\nconst orientationToast=document.querySelector<HTMLElement>("#orientation-toast")!;
 const menu=document.querySelector<HTMLElement>("#start-screen")!;
 const soloButton=document.querySelector<HTMLButtonElement>("#solo-button")!;
 const multiButton=document.querySelector<HTMLButtonElement>("#multi-button")!;
