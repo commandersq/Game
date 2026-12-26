@@ -1,4 +1,76 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#090c0e"/><meta name="description" content="یک تجربه نقش‌آفرینی در شهری مدرن."/><title>شهر بی‌نام — نقش‌آفرینی</title></head><body><div id="app">
-<section class="orientation-gate"><div class="gate-glow"></div><div class="gate-content"><div class="brand-mark">U<span>.</span></div><div class="eyebrow">دنیایی تازه در انتظار توست</div><div class="phone-icon"><svg viewBox="0 0 96 96" fill="none"><rect x="29" y="12" width="38" height="70" rx="8" stroke="currentColor" stroke-width="3"/><path d="M41 20h14M43 73h10" stroke="currentColor" stroke-width="3"/><path class="rotate-arrow" d="M15 38a34 34 0 0 1 57-18l5 5m0-12v12H65" stroke="#d7a66a" stroke-width="3"/></svg></div><h1>گوشی را<br/><em>افقی کن.</em></h1><p>این شهر برای نمای عریض طراحی شده است.<br/>برای ادامه، گوشی را افقی بچرخان.</p><div class="gate-hint"><span class="hint-dot"></span> حالت افقی لازم است</div></div><div class="gate-footer"><span>شهر بی‌نام</span><span>نسخه آزمایشی ۰٫۲</span></div></section>
-<section id="start-screen" class="start-screen"><div class="start-card"><div class="eyebrow">شهر بی‌نام · نسخه آزمایشی</div><div class="start-mark">U<span>.</span></div><h1>وارد<br/><em>شهر شو.</em></h1><p>برای تجربه بهتر، گوشی را افقی نگه دار.</p><button id="start-button" class="start-button">وارد شهر شو <span>↗</span></button><small>برای ورود به شهر لمس کن</small></div></section>
-<canvas id="game-canvas"></canvas><div class="game-hud"><div class="hud-brand">U<span>.</span> UNTITLED CITY</div><div class="hud-status">دنیای بازی · نسخه آزمایشی</div><div id="joystick" class="joystick"><div id="stick" class="stick"></div></div><div class="hud-tip">حرکت</div></div></div><script type="module" src="/src/main.ts"></script></body></html>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#090c0e"/>
+  <meta name="description" content="دارکنایت سیتی؛ یک دنیای نقش‌آفرینی مدرن."/>
+  <title>دارکنایت سیتی | DarkKnight City</title>
+</head>
+<body>
+<div id="app">
+  <section class="orientation-gate">
+    <div class="gate-glow"></div>
+    <div class="gate-content">
+      <div class="brand-mark">DK<span>.</span></div>
+      <div class="eyebrow">به دنیای تازه خوش آمدی</div>
+      <div class="phone-icon"><svg viewBox="0 0 96 96" fill="none"><rect x="29" y="12" width="38" height="70" rx="8" stroke="currentColor" stroke-width="3"/><path d="M41 20h14M43 73h10" stroke="currentColor" stroke-width="3"/><path class="rotate-arrow" d="M15 38a34 34 0 0 1 57-18l5 5m0-12v12H65" stroke="#d7a66a" stroke-width="3"/></svg></div>
+      <h1>گوشی را<br/><em>افقی کن.</em></h1>
+      <p>دارکنایت سیتی برای نمای عریض طراحی شده است.<br/>برای ادامه، گوشی را افقی بچرخان.</p>
+      <div class="gate-hint"><span class="hint-dot"></span> حالت افقی لازم است</div>
+    </div>
+    <div class="gate-footer"><span>دارکنایت سیتی</span><span>نسخه آزمایشی</span></div>
+  </section>
+
+  <section id="start-screen" class="start-screen">
+    <div class="menu-noise"></div>
+    <header class="menu-top">
+      <div class="brand-lockup"><span class="brand-symbol">DK</span><div><strong>دارکنایت سیتی</strong><small>DARKKNIGHT CITY</small></div></div>
+      <button id="account-open" class="account-button" type="button"><span class="account-icon">↗</span> ورود به اکانت</button>
+    </header>
+    <main class="menu-main">
+      <div class="menu-copy">
+        <div class="eyebrow"><span class="live-dot"></span> دنیای نقش‌آفرینی مدرن</div>
+        <div class="start-mark">DK<span>.</span></div>
+        <h1>شهر،<br/><em>داستان تو.</em></h1>
+        <p>زندگی تازه‌ای را در شهری بزرگ شروع کن؛<br/>انتخاب‌هایت مسیر داستان را می‌سازند.</p>
+        <div class="menu-actions">
+          <button id="solo-button" class="mode-button primary" type="button"><span class="mode-icon">01</span><span><b>بازی کردن ۱ نفره</b><small>ورود به شهر به‌صورت انفرادی</small></span><i>←</i></button>
+          <button id="multi-button" class="mode-button" type="button"><span class="mode-icon">02</span><span><b>بازی چند نفره</b><small>ورود به دنیای مشترک آنلاین</small></span><i>←</i></button>
+        </div>
+        <div class="menu-bottom"><span>نسخه آزمایشی ۰٫۳</span><span>ساخته‌شده برای تجربه موبایل</span></div>
+      </div>
+      <div class="city-art" aria-hidden="true">
+        <div class="city-sun"></div><div class="city-grid"></div>
+        <div class="tower tower-a"></div><div class="tower tower-b"></div><div class="tower tower-c"></div><div class="tower tower-d"></div><div class="tower tower-e"></div>
+        <div class="city-road"><span></span><span></span></div>
+        <div class="art-caption"><b>DK / 01</b><span>THE CITY IS YOURS</span></div>
+      </div>
+    </main>
+    <div id="account-panel" class="account-panel" aria-hidden="true">
+      <div class="account-card">
+        <button id="account-close" class="close-button" type="button" aria-label="بستن">×</button>
+        <div class="eyebrow">حساب کاربری</div>
+        <h2 id="account-title">ورود به اکانت</h2>
+        <div class="account-tabs"><button id="login-tab" class="active" type="button">ورود</button><button id="register-tab" type="button">ساخت حساب</button></div>
+        <form id="account-form">
+          <label for="account-username">نام کاربری</label><input id="account-username" name="username" autocomplete="username" placeholder="نام کاربری" required/>
+          <label for="account-password">رمز عبور</label><input id="account-password" name="password" type="password" autocomplete="current-password" placeholder="رمز عبور" required/>
+          <div id="confirm-wrap" class="confirm-wrap"><label for="account-confirm">تکرار رمز عبور</label><input id="account-confirm" type="password" autocomplete="new-password" placeholder="تکرار رمز عبور"/></div>
+          <button class="account-submit" type="submit">ادامه</button>
+        </form>
+        <p id="account-message">سامانه حساب کاربری هنوز به سرور متصل نشده است.</p>
+      </div>
+    </div>
+    <div id="notice-panel" class="notice-panel" aria-hidden="true"><div class="notice-card"><button id="notice-close" class="close-button" type="button">×</button><div class="eyebrow">حالت آنلاین</div><h2>به‌زودی در دسترس</h2><p>برای بازی چندنفره، سرور آنلاین و همگام‌سازی بازیکنان باید راه‌اندازی شود. این بخش هنوز فعال نیست.</p><button id="notice-ok" class="account-submit" type="button">متوجه شدم</button></div></div>
+  </section>
+
+  <section id="loading-screen" class="loading-screen" aria-live="polite">
+    <div class="loading-card"><div class="loading-brand">DK<span>.</span></div><div class="eyebrow">در حال آماده‌سازی شهر</div><h2 id="loading-title">در حال ساخت دنیای بازی...</h2><div class="loading-track"><div id="loading-fill" class="loading-fill"></div></div><div class="loading-meta"><span id="loading-status">آماده‌سازی موتور بازی</span><b id="loading-percent">۰٪</b></div></div>
+  </section>
+  <canvas id="game-canvas"></canvas>
+  <div class="game-hud"><div class="hud-brand">DK<span>.</span> دارکنایت سیتی</div><div class="hud-status">دنیای بازی · تک‌نفره</div><div id="joystick" class="joystick"><div id="stick" class="stick"></div></div><div class="hud-tip">حرکت</div></div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
