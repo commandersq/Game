@@ -121,7 +121,7 @@ export async function makePlayer(s:T.Scene):Promise<PlayerRig>{
  try{
   // Official Three.js sample includes a skinned character and Idle / Walk / Run clips.
   const gltf=await withTimeout(loader.loadAsync("https://threejs.org/examples/models/gltf/Soldier.glb"),10000);
-  const g=gltf.scene;g.position.set(0,0,0);g.scale.setScalar(1.65);
+  const g=gltf.scene;g.position.set(0,0,0);g.scale.setScalar(1);
   g.traverse(o=>{if((o as T.Mesh).isMesh){const m=o as T.Mesh;m.castShadow=true;m.receiveShadow=true}});
   s.add(g);
   const mixer=new T.AnimationMixer(g),actions:Record<string,T.AnimationAction>={};
