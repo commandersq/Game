@@ -9,18 +9,12 @@
 </head>
 <body>
 <div id="app">
-  <section class="orientation-gate">
-    <div class="gate-glow"></div>
-    <div class="gate-content">
-      <div class="brand-mark">DK<span>.</span></div>
-      <div class="eyebrow">به دنیای تازه خوش آمدی</div>
-      <div class="phone-icon"><svg viewBox="0 0 96 96" fill="none"><rect x="29" y="12" width="38" height="70" rx="8" stroke="currentColor" stroke-width="3"/><path d="M41 20h14M43 73h10" stroke="currentColor" stroke-width="3"/><path class="rotate-arrow" d="M15 38a34 34 0 0 1 57-18l5 5m0-12v12H65" stroke="#d7a66a" stroke-width="3"/></svg></div>
-      <h1>گوشی را<br/><em>افقی کن.</em></h1>
-      <p>دارکنایت سیتی برای نمای عریض طراحی شده است.<br/>برای ادامه، گوشی را افقی بچرخان.</p>
-      <div class="gate-hint"><span class="hint-dot"></span> حالت افقی لازم است</div>
-    </div>
-    <div class="gate-footer"><span>دارکنایت سیتی</span><span>نسخه آزمایشی</span></div>
-  </section>
+  <aside id="orientation-toast" class="orientation-toast" role="status" aria-live="polite" aria-hidden="true">
+    <div class="toast-icon" aria-hidden="true"><span></span></div>
+    <div class="toast-copy"><strong>لطفاً موبایلتان را افقی کنید</strong><small>دارکنایت سیتی در حالت افقی اجرا می‌شود.</small></div>
+    <span class="toast-close-mark" aria-hidden="true">↻</span>
+    <div class="toast-timer"><span></span></div>
+  </aside>
 
   <section id="start-screen" class="start-screen">
     <div class="menu-noise"></div>
