@@ -124,7 +124,7 @@ html,body{direction:rtl}
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
 :root{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;--accent:#d7a66a;--ink:#090c0e}
 button,input{font-family:inherit}
-.start-screen{display:none;place-items:stretch;padding:0;background:radial-gradient(ellipse at 68% 46%,#28352f 0%,#111918 45%,#080b0d 100%);overflow:hidden}
+.start-screen{display:none;flex-direction:column;place-items:stretch;padding:0;background:radial-gradient(ellipse at 68% 46%,#28352f 0%,#111918 45%,#080b0d 100%);overflow:hidden}
 #app[data-orientation="landscape"] .start-screen{display:flex}
 #app[data-orientation="portrait"] .start-screen{display:none}
 .menu-noise{position:absolute;inset:0;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
