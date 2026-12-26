@@ -9,11 +9,12 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "@fontsource/estedad": "^5.2.6"
   },
   "devDependencies": {
     "@types/three": "^0.180.0",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
   }
-}
+}\n
