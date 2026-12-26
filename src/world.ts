@@ -20,14 +20,16 @@ function addLamp(s:T.Scene,x:number,z:number){
  const arm=new T.Mesh(new T.BoxGeometry(1.1,.08,.08),metal);arm.position.set(x+.45,5.25,z);s.add(arm);
  const bulb=new T.Mesh(new T.BoxGeometry(.48,.16,.28),new T.MeshStandardMaterial({color:0xf4d9a1,emissive:0xffc56c,emissiveIntensity:1.5}));bulb.position.set(x+.85,5.18,z);s.add(bulb);
 }
-function fallbackHouse(s:T.Scene,x:number,z:number,i:number,bounds:BuildingBounds[]){
+function fallbackHouse(x:number,z:number,i:number,bounds:BuildingBounds[],wallMap:T.CanvasTexture):T.Group{
  const palettes=[0xb7aa96,0x8e9b91,0xb7b8ad,0x9a8b7b,0x747f7c,0xc0b5a2],w=11+rand(i)*5,d=10+rand(i+3)*5,h=7+rand(i+7)*10;
- const wall=new T.MeshStandardMaterial({color:palettes[i%palettes.length],map:makeTexture("#a49b8b","#625f56"),roughness:.92}),roof=new T.MeshStandardMaterial({color:0x343b39,roughness:.85}),glass=new T.MeshStandardMaterial({color:0x263e43,metalness:.35,roughness:.22,emissive:0x152729});
- const body=new T.Mesh(new T.BoxGeometry(w,h,d),wall);body.position.set(x,h/2,z);body.castShadow=true;body.receiveShadow=true;s.add(body);
- const cap=new T.Mesh(new T.BoxGeometry(w+.5,.45,d+.5),roof);cap.position.set(x,h+.22,z);s.add(cap);
- for(let yy=2;yy<h-1;yy+=2.6)for(let xx=-w/2+1.4;xx<w/2-1;xx+=2.5){const win=new T.Mesh(new T.BoxGeometry(1.1,1.3,.09),glass);win.position.set(x+xx,yy,z+d/2+.06);s.add(win)}
- bounds.push({minX:x-w/2-.5,maxX:x+w/2+.5,minZ:z-d/2-.5,maxZ:z+d/2+.5});
+ const root=new T.Group();root.position.set(x,0,z);
+ const wall=new T.MeshStandardMaterial({color:palettes[Math.abs(i)%palettes.length],map:wallMap,roughness:.92}),roof=new T.MeshStandardMaterial({color:0x343b39,roughness:.85}),glass=new T.MeshStandardMaterial({color:0x263e43,metalness:.35,roughness:.22,emissive:0x152729});
+ const body=new T.Mesh(new T.BoxGeometry(w,h,d),wall);body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;root.add(body);
+ const cap=new T.Mesh(new T.BoxGeometry(w+.5,.45,d+.5),roof);cap.position.y=h+.22;root.add(cap);
+ for(let yy=2;yy<h-1;yy+=2.6)for(let xx=-w/2+1.4;xx<w/2-1;xx+=2.5){const win=new T.Mesh(new T.BoxGeometry(1.1,1.3,.09),glass);win.position.set(xx,yy,d/2+.06);root.add(win)}
+ bounds.push({minX:x-w/2-.5,maxX:x+w/2+.5,minZ:z-d/2-.5,maxZ:z+d/2+.5});return root;
 }
+function withTimeout<T>(promise:Promise<T>,ms:number):Promise<T>{return Promise.race([promise,new Promise<T>((_,reject)=>setTimeout(()=>reject(new Error("Asset loading timed out")),ms))])}
 export async function makeCity(s:T.Scene,onProgress:(v:number)=>void):Promise<BuildingBounds[]>{
  const bounds:BuildingBounds[]=[];s.background=new T.Color(0x9ca9a7);s.fog=new T.Fog(0x9ca9a7,125,360);
  s.add(new T.HemisphereLight(0xe5eee9,0x354039,1.8));
@@ -36,23 +38,47 @@ export async function makeCity(s:T.Scene,onProgress:(v:number)=>void):Promise<Bu
  const asphalt=new T.MeshStandardMaterial({map:makeTexture("#242a2a","#101515"),roughness:.96}),mark=new T.MeshStandardMaterial({color:0xd9d0b6});
  for(let i=-3;i<=3;i++){const h=new T.Mesh(new T.PlaneGeometry(460,15),asphalt);h.rotation.x=-Math.PI/2;h.position.set(0,.035,i*48);h.receiveShadow=true;s.add(h);const v=new T.Mesh(new T.PlaneGeometry(15,460),asphalt);v.rotation.x=-Math.PI/2;v.position.set(i*48,.036,0);v.receiveShadow=true;s.add(v);
   for(let d=-215;d<220;d+=12){const a=new T.Mesh(new T.PlaneGeometry(4,.16),mark);a.rotation.x=-Math.PI/2;a.position.set(d,.065,i*48);s.add(a);const b=new T.Mesh(new T.PlaneGeometry(.16,4),mark);b.rotation.x=-Math.PI/2;b.position.set(i*48,.066,d);s.add(b)}}
- const loaded=await Promise.all(HOUSE_MODELS.map(url=>loader.loadAsync(url).catch(()=>null))),models=loaded.filter((m):m is NonNullable<typeof m>=>m!==null);
+ const wallMap=makeTexture("#a49b8b","#625f56");
+ const slots:{placeholder:T.Group;x:number;z:number;index:number;rotation:number;boundsIndex:number}[]=[];
  let placed=0;
  for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){if(Math.abs(x)<1&&Math.abs(z)<1)continue;
-  for(let k=0;k<2;k++){const bx=x*48+(k?14:-14),bz=z*48+(k?-14:14),index=Math.floor(rand((x+4)*19+(z+4)*7+k)*Math.max(1,models.length)),source=models[index];
-   if(source){const house=source.scene.clone(true),size=new T.Box3().setFromObject(house).getSize(new T.Vector3()),scale=(14.5+rand(index+x*3+z*9)*2.8)/Math.max(size.x,size.z,1);house.scale.setScalar(scale);house.rotation.y=(Math.floor(rand(x*13+z*5+k)*4))*Math.PI/2;house.position.set(bx,0,bz);house.traverse(o=>{if((o as T.Mesh).isMesh){const m=o as T.Mesh;m.castShadow=true;m.receiveShadow=true}});const box=new T.Box3().setFromObject(house);bounds.push({minX:box.min.x,maxX:box.max.x,minZ:box.min.z,maxZ:box.max.z});s.add(house)}
-   else fallbackHouse(s,bx,bz,x*10+z*3+k,bounds);
-   placed++;onProgress(Math.round(placed/96*100));
+  for(let k=0;k<2;k++){
+   const bx=x*48+(k?14:-14),bz=z*48+(k?-14:14),index=Math.floor(rand((x+4)*19+(z+4)*7+k)*HOUSE_MODELS.length),rotation=Math.floor(rand(x*13+z*5+k)*4)*Math.PI/2,boundsIndex=bounds.length;
+   const placeholder=fallbackHouse(bx,bz,x*10+z*3+k,bounds,wallMap);placeholder.rotation.y=rotation;placeholder.traverse(o=>{if((o as T.Mesh).isMesh){const m=o as T.Mesh;m.castShadow=true;m.receiveShadow=true}});s.add(placeholder);
+   slots.push({placeholder,x:bx,z:bz,index,rotation,boundsIndex});placed++;onProgress(Math.round(placed/96*100));
   }
  }
+ // Download optional house GLBs in the background. The playable city never waits for external hosts.
+ void (async()=>{
+  const models=await Promise.all(HOUSE_MODELS.map(url=>withTimeout(loader.loadAsync(url),9000).catch(()=>null)));
+  for(const slot of slots){const source=models[slot.index];if(!source)continue;
+   try{
+    const house=source.scene.clone(true),size=new T.Box3().setFromObject(house).getSize(new T.Vector3()),scale=(14.5+rand(slot.index+slot.x*3+slot.z*9)*2.8)/Math.max(size.x,size.z,1);
+    house.scale.setScalar(scale);house.rotation.y=slot.rotation;house.position.set(slot.x,0,slot.z);house.traverse(o=>{if((o as T.Mesh).isMesh){const m=o as T.Mesh;m.castShadow=true;m.receiveShadow=true}});
+    const box=new T.Box3().setFromObject(house);bounds[slot.boundsIndex]={minX:box.min.x,maxX:box.max.x,minZ:box.min.z,maxZ:box.max.z};
+    s.add(house);s.remove(slot.placeholder);
+   }catch(error){console.warn("House model skipped",error)}
+  }
+ })().catch(error=>console.warn("Optional house models unavailable",error));
  for(let i=-3;i<=3;i++)for(let d=-2;d<=2;d++){if(Math.abs(i)<1&&Math.abs(d)<1)continue;const x=i*48+d*7,z=i*48+23;if(Math.abs(x)<12||Math.abs(z)<12)continue;addTree(s,x,z);addTree(s,z,x);addLamp(s,x+4,z-5);addLamp(s,z-5,x+4)}
  const plaza=new T.Mesh(new T.CircleGeometry(17,48),new T.MeshStandardMaterial({color:0x858d83,roughness:.9}));plaza.rotation.x=-Math.PI/2;plaza.position.y=.045;s.add(plaza);
  const fountain=new T.Mesh(new T.CylinderGeometry(3.2,3.8,.7,32),new T.MeshStandardMaterial({color:0x777e7a,metalness:.25,roughness:.35}));fountain.position.y=.4;s.add(fountain);
  const water=new T.Mesh(new T.CylinderGeometry(2.8,2.8,.12,32),new T.MeshStandardMaterial({color:0x6a9c9b,metalness:.45,roughness:.18}));water.position.y=.82;s.add(water);return bounds;
 }
 export async function makePlayer(s:T.Scene):Promise<PlayerRig>{
- const gltf=await loader.loadAsync("https://models.vinish.dev/people/casual-man.glb"),g=gltf.scene;g.scale.setScalar(1);g.position.set(0,0,0);
- g.traverse(o=>{if((o as T.Mesh).isMesh){const m=o as T.Mesh;m.castShadow=true;m.receiveShadow=true}});s.add(g);
- const mixer=new T.AnimationMixer(g),actions:Record<string,T.AnimationAction>={};for(const name of ["Idle","Walk","Run"]){const clip=T.AnimationClip.findByName(gltf.animations,name);if(clip)actions[name.toLowerCase()]=mixer.clipAction(clip)}
- const initial=actions.idle??Object.values(actions)[0];initial?.play();return {g,mixer,actions,current:initial===actions.run?"run":"idle"};
+ try{
+  const gltf=await withTimeout(loader.loadAsync("https://models.vinish.dev/people/casual-man.glb"),12000),g=gltf.scene;g.scale.setScalar(1);g.position.set(0,0,0);
+  g.traverse(o=>{if((o as T.Mesh).isMesh){const m=o as T.Mesh;m.castShadow=true;m.receiveShadow=true}});s.add(g);
+  const mixer=new T.AnimationMixer(g),actions:Record<string,T.AnimationAction>={};for(const name of ["Idle","Walk","Run"]){const clip=T.AnimationClip.findByName(gltf.animations,name);if(clip)actions[name.toLowerCase()]=mixer.clipAction(clip)}
+  const initial=actions.idle??Object.values(actions)[0];initial?.play();return {g,mixer,actions,current:initial===actions.run?"run":"idle"};
+ }catch(error){
+  console.warn("Character model unavailable; using built-in fallback",error);
+  const g=new T.Group(),skin=new T.MeshStandardMaterial({color:0xc58f6b,roughness:.8}),shirt=new T.MeshStandardMaterial({color:0x263b37,roughness:.85}),pants=new T.MeshStandardMaterial({color:0x252c35,roughness:.9}),shoes=new T.MeshStandardMaterial({color:0x171b1d,roughness:.9});
+  const part=(geo:T.BufferGeometry,mat:T.Material,x:number,y:number,z:number)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+  part(new T.CapsuleGeometry(.42,.82,5,10),shirt,0,1.48,0);part(new T.SphereGeometry(.27,16,12),skin,0,2.35,0);
+  part(new T.CapsuleGeometry(.13,.7,4,8),shirt,-.55,1.52,0).rotation.z=-.12;part(new T.CapsuleGeometry(.13,.7,4,8),shirt,.55,1.52,0).rotation.z=.12;
+  part(new T.CapsuleGeometry(.17,.75,4,8),pants,-.22,.55,0);part(new T.CapsuleGeometry(.17,.75,4,8),pants,.22,.55,0);
+  part(new T.BoxGeometry(.34,.16,.48),shoes,-.22,.12,.08);part(new T.BoxGeometry(.34,.16,.48),shoes,.22,.12,.08);
+  s.add(g);return {g,mixer:new T.AnimationMixer(g),actions:{},current:"idle"};
+ }
 }
